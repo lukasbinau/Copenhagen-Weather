@@ -1,0 +1,13 @@
+# Python / Flask (no longer needed for static site, kept for development)
+__pycache__/
+*.pyc
+*.pyo
+.env
+venv/
+
+# Cache file (raw API data — not needed in the repo)
+data/weather_cache.json
+
+# IDE
+.vscode/
+.idea/

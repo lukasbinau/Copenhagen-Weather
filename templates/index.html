@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copenhagen Weather · 10 Year Dashboard</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛅</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ── Loading overlay ─────────────────────────────────────────── -->
+  <div id="loading" class="loading-overlay">
+    <div class="loading-content">
+      <div class="loading-spinner"></div>
+      <h2>Loading Weather Data</h2>
+      <p>Crunching 10 years of Copenhagen weather&hellip;</p>
+    </div>
+  </div>
+
+  <!-- ── Navigation ──────────────────────────────────────────────── -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-brand"><span class="nav-icon">⛅</span> Copenhagen Weather</div>
+    <div class="nav-links">
+      <a href="#overview"      class="nav-link active">Overview</a>
+      <a href="#temperature"   class="nav-link">Temperature</a>
+      <a href="#precipitation" class="nav-link">Precipitation</a>
+      <a href="#weather"       class="nav-link">Weather</a>
+      <a href="#explorer"      class="nav-link">Explorer</a>
+    </div>
+  </nav>
+
+  <!-- ── Hero ────────────────────────────────────────────────────── -->
+  <header class="hero">
+    <div class="container">
+      <h1>Copenhagen Weather Dashboard</h1>
+      <p class="hero-sub">10 Years of Historical Weather Data &middot; 2016 – 2025</p>
+      <p class="hero-meta">55.68°N, 12.57°E &middot; Data from Open-Meteo</p>
+    </div>
+  </header>
+
+  <!-- ── Main content ────────────────────────────────────────────── -->
+  <main class="container">
+
+    <!-- Overview -->
+    <section id="overview" class="section">
+      <h2 class="section-title"><span class="section-icon">📊</span> Overview</h2>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🌡️</div>
+          <div class="stat-value" id="sv-avg-temp">–</div>
+          <div class="stat-label">Average Temperature</div>
+        </div>
+        <div class="stat-card accent-red">
+          <div class="stat-icon">🔥</div>
+          <div class="stat-value" id="sv-rec-high">–</div>
+          <div class="stat-label">Record High</div>
+          <div class="stat-detail" id="sd-rec-high"></div>
+        </div>
+        <div class="stat-card accent-blue">
+          <div class="stat-icon">❄️</div>
+          <div class="stat-value" id="sv-rec-low">–</div>
+          <div class="stat-label">Record Low</div>
+          <div class="stat-detail" id="sd-rec-low"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🌧️</div>
+          <div class="stat-value" id="sv-precip">–</div>
+          <div class="stat-label">Avg Yearly Precipitation</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">💨</div>
+          <div class="stat-value" id="sv-wind">–</div>
+          <div class="stat-label">Avg Max Wind Speed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">☔</div>
+          <div class="stat-value" id="sv-rainy">–</div>
+          <div class="stat-label">Days with Rain</div>
+        </div>
+      </div>
+
+      <div class="chart-card full-width">
+        <h3 class="chart-title">Yearly Average Temperature</h3>
+        <p class="chart-subtitle">Annual mean, record high &amp; record low per year</p>
+        <div class="chart-wrap"><canvas id="chartYearlyTemp"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Temperature -->
+    <section id="temperature" class="section">
+      <h2 class="section-title"><span class="section-icon">🌡️</span> Temperature</h2>
+      <div class="chart-grid two-col">
+        <div class="chart-card">
+          <h3 class="chart-title">Monthly Temperature Pattern</h3>
+          <p class="chart-subtitle">10-year average high, mean &amp; low</p>
+          <div class="chart-wrap"><canvas id="chartMonthlyTemp"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Temperature Heatmap</h3>
+          <p class="chart-subtitle">Monthly average by year (°C)</p>
+          <div id="heatmap" class="heatmap-wrap"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Precipitation -->
+    <section id="precipitation" class="section">
+      <h2 class="section-title"><span class="section-icon">🌧️</span> Precipitation</h2>
+      <div class="chart-grid two-col">
+        <div class="chart-card">
+          <h3 class="chart-title">Yearly Total Precipitation</h3>
+          <p class="chart-subtitle">Total millimetres per year</p>
+          <div class="chart-wrap"><canvas id="chartYearlyPrecip"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Monthly Precipitation Pattern</h3>
+          <p class="chart-subtitle">10-year average per month</p>
+          <div class="chart-wrap"><canvas id="chartMonthlyPrecip"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Wind & Weather -->
+    <section id="weather" class="section">
+      <h2 class="section-title"><span class="section-icon">💨</span> Wind &amp; Weather</h2>
+      <div class="chart-grid three-col">
+        <div class="chart-card">
+          <h3 class="chart-title">Weather Types</h3>
+          <p class="chart-subtitle">Distribution over 10 years</p>
+          <div class="chart-wrap square"><canvas id="chartWeatherType"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Seasonal Temperature</h3>
+          <p class="chart-subtitle">Average high, mean &amp; low</p>
+          <div class="chart-wrap square"><canvas id="chartSeasonal"></canvas></div>
+        </div>
+        <div class="chart-card">
+          <h3 class="chart-title">Monthly Wind Speed</h3>
+          <p class="chart-subtitle">Avg daily max wind (km/h)</p>
+          <div class="chart-wrap square"><canvas id="chartWind"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Year Explorer -->
+    <section id="explorer" class="section">
+      <h2 class="section-title"><span class="section-icon">🔍</span> Year Explorer</h2>
+
+      <div class="explorer-controls">
+        <label for="yearSelect">Select a year</label>
+        <select id="yearSelect"></select>
+      </div>
+
+      <div class="explorer-stats" id="explorerStats"></div>
+
+      <div class="chart-card full-width">
+        <h3 class="chart-title" id="explorerTempTitle">Daily Temperature</h3>
+        <div class="chart-wrap tall"><canvas id="chartExplorerTemp"></canvas></div>
+      </div>
+
+      <div class="chart-card full-width">
+        <h3 class="chart-title" id="explorerPrecipTitle">Daily Precipitation</h3>
+        <div class="chart-wrap"><canvas id="chartExplorerPrecip"></canvas></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ── Footer ──────────────────────────────────────────────────── -->
+  <footer class="footer">
+    <p>Data from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> &middot; Copenhagen 55.68°N 12.57°E &middot; 2016 – 2025</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
